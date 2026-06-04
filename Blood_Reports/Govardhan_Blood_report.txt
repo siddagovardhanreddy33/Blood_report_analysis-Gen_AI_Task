@@ -1,0 +1,31 @@
+Patient: Govardhan Reddy, Age 23, Male
+Date: June 10, 2026
+
+COMPLETE BLOOD COUNT (CBC)
+--------------------------
+Hemoglobin:        12.4 g/dL        (Normal: 13.5–17.5)
+Hematocrit:        38%              (Normal: 41–53%)
+WBC:               7.2 x10^3/uL     (Normal: 4.5–11.0)
+Platelets:         245 x10^3/uL     (Normal: 150–400)
+
+LIPID PANEL
+-----------
+Total Cholesterol: 212 mg/dL        (Normal: <200)
+LDL Cholesterol:   138 mg/dL        (Normal: <100)
+HDL Cholesterol:   41 mg/dL         (Normal: >40)
+Triglycerides:     168 mg/dL        (Normal: <150)
+
+METABOLIC PANEL
+---------------
+Glucose (Fasting): 108 mg/dL        (Normal: 70–99)
+HbA1c:             5.9%             (Normal: <5.7%)
+Creatinine:        0.9 mg/dL        (Normal: 0.7–1.3)
+eGFR:              102 mL/min       (Normal: >60)
+
+LIVER FUNCTION
+--------------
+ALT:               34 U/L           (Normal: 7–40)
+AST:               27 U/L           (Normal: 10–40)
+Bilirubin Total:   0.7 mg/dL        (Normal: 0.2–1.2)
+
+Reviewing Physician: Dr. Anita Rao
