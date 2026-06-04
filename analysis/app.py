@@ -3,24 +3,50 @@ import os
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-# Load environment variables
+# ----------------------------
+# Load Environment Variables
+# ----------------------------
 
 load_dotenv()
 
-# Gemini Model
-llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
-    google_api_key=os.getenv("GOOGLE_API_KEY")
-)
+# Streamlit Cloud → Secrets
+# Local Development → .env
 
-# llm = ChatGoogleGenerativeAI(
-#     model="gemini-2.5-flash"
-# )
+api_key = None
 
+try:
+    api_key = st.secrets["GOOGLE_API_KEY"]
+except Exception:
+    api_key = os.getenv("GOOGLE_API_KEY")
 
+# ----------------------------
+# Validate API Key
+# ----------------------------
 
+if not api_key:
+    st.error(
+        "GOOGLE_API_KEY not found. Add it to Streamlit Secrets or your .env file."
+    )
+    st.stop()
 
-# Page Config
+# ----------------------------
+# Initialize Gemini
+# ----------------------------
+
+try:
+    llm = ChatGoogleGenerativeAI(
+        model="gemini-2.5-flash",
+        google_api_key=api_key,
+        temperature=0,
+    )
+except Exception as e:
+    st.error(f"Failed to initialize Gemini: {e}")
+    st.stop()
+
+# ----------------------------
+# Streamlit UI
+# ----------------------------
+
 st.set_page_config(
     page_title="Blood Work Analysis",
     page_icon="🩸",
@@ -48,56 +74,57 @@ if uploaded_file:
 
     if st.button("Analyze Report"):
 
-        # ==========================
-        # Prompt 1 (UNCHANGED)
-        # ==========================
+        extraction_prompt = f"""
+You are a medical data extraction assistant.
 
-        extraction_prompt = f""" 
-you are a medical data extraction assistant
+From the blood report below, extract ALL test values and classify each as:
+HIGH, LOW, or NORMAL based on the reference ranges provided.
 
-from the blood report below , extract ALL test values and classify each as HIGH, LOW, or Normal 
-based on the reference ranges provided in the report .
+Format:
+| Test Name | Value | Status | Reference Range |
 
-format your response as :
-- Test Name:Value | Status:HIGH/LOW/NORMAL | Reference:range
-Return in a clean markdown table.
+Return only a clean markdown table.
 
-
-Blood Report : {blood_report}
-
+Blood Report:
+{blood_report}
 """
 
-        with st.spinner("Extracting blood values..."):
+        try:
+            with st.spinner("Extracting blood values..."):
+                extraction_response = llm.invoke(extraction_prompt)
+                extracted_values = extraction_response.content
 
-            extraction_response = llm.invoke(extraction_prompt)
+            st.subheader("📊 Blood Work Analysis")
+            st.markdown(extracted_values)
 
-            extracted_values = extraction_response.content
-
-        st.subheader("📊 Blood Work Analysis")
-
-        st.markdown(extracted_values)
-
-        # ==========================
-        # Prompt 2 (UNCHANGED)
-        # ==========================
-
-        dite_prompt = f"""   
+            diet_prompt = f"""
 You are a clinical nutritionist specializing in Indian dietary habits.
 
-Based on the blood work analysis below , write:
-1. A short health summary in 4-5 lines explaining the patient's condition in simple language
-2. A short , practical Indian dite plan having only two sections (1) foods to avoide , (2)foods to eat more of . 
-Do not include any other sections in the dite plan
+Based on the blood work analysis below:
 
-Blood Work Analysis : {extracted_values}
+1. Write a short health summary in 4-5 lines.
+2. Create a simple Indian diet plan with ONLY:
+   - Foods to Avoid
+   - Foods to Eat More Of
+
+Blood Work Analysis:
+{extracted_values}
 """
 
-        with st.spinner("Generating health summary and diet plan..."):
+            with st.spinner("Generating health summary and diet plan..."):
+                diet_response = llm.invoke(diet_prompt)
 
-            dite_response = llm.invoke(dite_prompt)
+            st.subheader("🥗 Health Summary & Diet Plan")
+            st.markdown(diet_response.content)
 
-        st.subheader("🥗 Health Summary & Diet Plan")
+            st.success("Analysis Completed")
 
-        st.markdown(dite_response.content)
+        except Exception as e:
 
-        st.success("Analysis Completed")
+            if "RESOURCE_EXHAUSTED" in str(e):
+                st.error(
+                    "Gemini API quota exceeded. Please try again later or use another API key."
+                )
+
+            else:
+                st.error(f"Error: {str(e)}")
