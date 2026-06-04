@@ -1,14 +1,24 @@
 import streamlit as st
+import os
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 # Load environment variables
+
 load_dotenv()
 
 # Gemini Model
 llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash"
+    model="gemini-1.5-flash",
+    google_api_key=os.getenv("GOOGLE_API_KEY")
 )
+
+# llm = ChatGoogleGenerativeAI(
+#     model="gemini-2.5-flash"
+# )
+
+
+
 
 # Page Config
 st.set_page_config(
